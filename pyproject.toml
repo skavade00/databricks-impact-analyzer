@@ -11,6 +11,11 @@ requires-python = ">=3.9"
 license = { text = "MIT" }
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/skavade00/databricks-impact-analyzer"
+Repository = "https://github.com/skavade00/databricks-impact-analyzer"
+Issues = "https://github.com/skavade00/databricks-impact-analyzer/issues"
+
 [project.optional-dependencies]
 lineage = ["databricks-sdk>=0.20"]
 yaml = ["PyYAML>=6"]

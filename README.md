@@ -1,5 +1,9 @@
 # Databricks Impact Analyzer
 
+[![CI](https://github.com/skavade00/databricks-impact-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/skavade00/databricks-impact-analyzer/actions/workflows/ci.yml)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 Point it at a **repo path** and a **table name**. It tells you what breaks.
 
 ```
@@ -31,12 +35,32 @@ where it came from (`repo` or `lineage`) and a confidence score.
 
 ---
 
+## Installation
+
+```bash
+git clone https://github.com/skavade00/databricks-impact-analyzer.git
+cd databricks-impact-analyzer
+pip install -e ".[dev]"    # omit [dev] for runtime only
+```
+
+The analyzer has **no required runtime dependencies**. Install the extras to
+unlock more capability:
+
+```bash
+pip install -e ".[lineage,yaml]"
+```
+
+---
+
 ## Quick start
 
 ### 1. Inside a Databricks notebook (recommended)
 
-Copy the `databricks-impact-analyzer` folder into your repo (or install the
-wheel), then run the example notebook:
+Add this GitHub repo as a **Databricks Repo** (Workspace → Repos → Add Repo),
+then point `ANALYZER_PATH` at it. Or copy the `databricks-impact-analyzer`
+folder into your existing repo.
+
+Then run the example notebook:
 
 ```
 examples/impact_analysis_notebook.py
