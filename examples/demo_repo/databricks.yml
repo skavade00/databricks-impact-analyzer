@@ -1,0 +1,17 @@
+bundle:
+  name: demo
+
+resources:
+  jobs:
+    daily_sales_job:
+      name: daily_sales_job
+      tasks:
+        - task_key: build_daily
+          notebook_task:
+            notebook_path: ./notebooks/daily_sales
+    exec_dashboard_job:
+      name: exec_dashboard_job
+      tasks:
+        - task_key: dashboard
+          notebook_task:
+            notebook_path: ./notebooks/exec_dashboard

@@ -1,0 +1,7 @@
+# Runtime dependencies are optional. The analyzer works with a bare Python
+# install; these unlock the extra capabilities.
+#
+# databricks-sdk  -> workspace file reading + SQL warehouse lineage queries
+# PyYAML          -> parse databricks.yml / asset bundle job definitions
+databricks-sdk>=0.20
+PyYAML>=6
