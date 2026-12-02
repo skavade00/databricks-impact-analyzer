@@ -217,12 +217,63 @@ All fields map to `impact_analyzer.config.AnalyzerConfig`.
 
 ---
 
+## Find and replace
+
+Find-and-replace performs a Databricks table or column rename with
+`ALTER TABLE`. It does not edit repository source files.
+
+It is a **dry-run by default**: the command is printed but not executed. Add
+`--apply` to execute it through a Databricks SQL warehouse.
+
+```bash
+# Preview a table rename
+impact-analyzer --table main.sales.orders \
+    --change-type rename_table \
+    --find orders \
+    --replace new_orders
+
+# Execute it
+impact-analyzer --table main.sales.orders \
+    --change-type rename_table \
+    --find orders --replace new_orders \
+    --warehouse-id <warehouse-id> \
+    --apply
+
+# Preview a column rename
+impact-analyzer --table main.sales.orders \
+    --change-type column_rename \
+    --find customer_id \
+    --replace client_id
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--change-type` | `rename_table` or `column_rename` |
+| `--table` | Table being altered |
+| `--find` | Current table or column name |
+| `--replace` | New table or column name |
+| `--apply` | Execute the command (default only previews it) |
+| `--warehouse-id` | SQL warehouse used when executing locally |
+
+Generated commands:
+
+```sql
+ALTER TABLE `main`.`sales`.`orders`
+RENAME TO `main`.`sales`.`new_orders`;
+
+ALTER TABLE `main`.`sales`.`orders`
+RENAME COLUMN `customer_id` TO `client_id`;
+```
+
+---
+
 ## Project layout
 
 ```
 impact_analyzer/
   analyzer.py            # orchestration + scoring + graph building
   config.py              # AnalyzerConfig
+  find_replace.py        # ALTER TABLE table/column rename
   fs.py                  # local / workspace filesystem abstraction
   graph.py               # dependency graph
   models.py              # TableRef, CodeReference, ImpactReport, ...

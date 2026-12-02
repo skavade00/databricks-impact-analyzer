@@ -8,6 +8,8 @@ import sys
 
 from .analyzer import ImpactAnalyzer
 from .config import AnalyzerConfig
+from .find_replace import FindReplace
+from .fs import default_client
 from .models import Severity
 from .report import available_formats, render, write_report
 
@@ -24,8 +26,8 @@ def build_parser() -> argparse.ArgumentParser:
             "and merging Unity Catalog lineage."
         ),
     )
-    parser.add_argument("--repo", required=True, help="Workspace repo path (/Workspace/... or /Repos/...) or local folder")
-    parser.add_argument("--table", required=True, help="catalog.schema.table or schema.table")
+    parser.add_argument("--repo", default=None, help="Workspace repo path (/Workspace/... or /Repos/...) or local folder")
+    parser.add_argument("--table", default=None, help="catalog.schema.table or schema.table (required in analyze mode)")
     parser.add_argument(
         "--change-type",
         default="schema_change",
@@ -50,6 +52,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--loose-match", action="store_true", help="Also match unqualified table names")
     parser.add_argument("--no-color", action="store_true", help="Disable ANSI colour in console output")
     parser.add_argument("--quiet", action="store_true", help="Suppress console report")
+    parser.add_argument("--find", default=None, help="Current table or column name (enables ALTER rename mode)")
+    parser.add_argument("--replace", default=None, help="New table or column name (requires --find)")
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Apply changes (default is a dry-run that reports what would change)",
+    )
     parser.add_argument(
         "--fail-on",
         default=None,
@@ -61,6 +70,50 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+
+    # --------------------------------------------------------------- find/replace mode
+    if args.find is not None or args.replace is not None:
+        if args.find is None or args.replace is None:
+            print("error: --find and --replace must be used together", file=sys.stderr)
+            return 1
+        if not args.table:
+            print("error: --table is required in ALTER rename mode", file=sys.stderr)
+            return 1
+        if args.change_type not in ("rename_table", "column_rename"):
+            print(
+                "error: ALTER rename mode requires --change-type "
+                "rename_table or column_rename",
+                file=sys.stderr,
+            )
+            return 1
+        finder = FindReplace(
+            client=default_client() if args.apply else None,
+            warehouse_id=args.warehouse_id,
+        )
+        try:
+            result = finder.run(
+                args.table,
+                args.find,
+                args.replace,
+                change_type=args.change_type,
+                apply=args.apply,
+            )
+        except Exception as exc:  # noqa: BLE001
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(result.summary, file=sys.stderr)
+        print(result.statement)
+        if not args.apply:
+            print(
+                "dry-run: the command was not executed. Use --apply to execute it.",
+                file=sys.stderr,
+            )
+        return 0
+
+    # --------------------------------------------------------------- analyze mode
+    if not args.repo or not args.table:
+        print("error: --repo and --table are required in analyze mode", file=sys.stderr)
+        return 1
 
     config = AnalyzerConfig.from_file(args.config) if args.config else AnalyzerConfig()
     if args.default_catalog:
